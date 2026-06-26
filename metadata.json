@@ -1,0 +1,6 @@
+{
+  "name": "ByteConverter",
+  "description": "A premium offline image converter app featuring fast local processing, batch operations, compression adjustments, and visual statistics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
