@@ -825,11 +825,37 @@ fun AppHeaderSection() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(top = 24.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // Aesthetic minimalist custom monochrome icon/logo
+        Box(
+            modifier = Modifier
+                .size(68.dp)
+                .background(Color(0xFF16151A), RoundedCornerShape(22.dp))
+                .border(BorderStroke(1.dp, DividerDark.copy(alpha = 0.5f)), RoundedCornerShape(22.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Transform,
+                contentDescription = "ByteConverter Logo",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "FAST • OFFLINE • LOCAL PROCESSOR",
+            text = "BYTE CONVERTER",
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = 4.sp
+            ),
+            color = Color.White,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "SECURE LOCAL IMAGE ENGINE",
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp
