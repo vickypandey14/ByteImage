@@ -1092,56 +1092,148 @@ fun ConfigurationPanel(viewModel: ConversionViewModel) {
                 }
             }
 
-            // Quality Slider (Only active if not lossless PNG)
-            if (targetFormat != "PNG") {
-                Column {
+            // Modern, Highly Visual Quality Slider
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(alpha = 0.3f))
+                    .border(BorderStroke(1.dp, DividerDark.copy(alpha = 0.4f)), RoundedCornerShape(12.dp))
+                    .padding(14.dp)
+            ) {
+                val isPng = targetFormat == "PNG"
+                
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Icon(
+                            imageVector = Icons.Default.Tune,
+                            contentDescription = "Quality Adjust",
+                            tint = if (isPng) TextSecondaryDark else CyanPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
                         Text(
                             text = "Compression Quality",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondaryDark
-                        )
-                        Text(
-                            text = "$quality%",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = CyanPrimary
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (isPng) TextSecondaryDark else Color.White
                         )
                     }
-                    Slider(
-                        value = quality.toFloat(),
-                        onValueChange = { viewModel.setQuality(it.roundToInt()) },
-                        valueRange = 1f..100f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = CyanPrimary,
-                            activeTrackColor = CyanPrimary,
-                            inactiveTrackColor = DividerDark
-                        ),
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
+                    
+                    // Dynamic Badge Pill
+                    val (badgeText, badgeBg, badgeContentColor) = when {
+                        isPng -> Triple("Lossless PNG", CyanPrimary.copy(alpha = 0.15f), CyanPrimary)
+                        quality <= 30 -> Triple("Eco Saver", Color(0xFFE57373).copy(alpha = 0.15f), Color(0xFFEF5350))
+                        quality <= 70 -> Triple("Balanced", Color(0xFF64B5F6).copy(alpha = 0.15f), Color(0xFF42A5F5))
+                        quality <= 90 -> Triple("High Quality", CyanPrimary.copy(alpha = 0.15f), CyanPrimary)
+                        else -> Triple("Max Fidelity", Color(0xFF81C784).copy(alpha = 0.15f), Color(0xFF66BB6A))
+                    }
+                    
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(badgeBg)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = badgeText,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = badgeContentColor
+                        )
+                    }
                 }
-            } else {
+                
+                Spacer(modifier = Modifier.height(12.dp))
+                
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Compression Quality",
+                        text = if (isPng) "Fixed at 100%" else "Slide to adjust ratio",
                         style = MaterialTheme.typography.labelSmall,
                         color = TextSecondaryDark
                     )
                     Text(
-                        text = "Lossless (100%)",
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = AccentTeal
+                        text = if (isPng) "100%" else "$quality%",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = if (isPng) TextSecondaryDark else CyanPrimary
                     )
                 }
+                
+                // The Slider component itself
+                Slider(
+                    value = if (isPng) 100f else quality.toFloat(),
+                    onValueChange = { if (!isPng) viewModel.setQuality(it.roundToInt()) },
+                    valueRange = 1f..100f,
+                    enabled = !isPng,
+                    colors = SliderDefaults.colors(
+                        thumbColor = CyanPrimary,
+                        activeTrackColor = CyanPrimary,
+                        inactiveTrackColor = DividerDark,
+                        disabledThumbColor = DividerDark,
+                        disabledActiveTrackColor = DividerDark.copy(alpha = 0.5f),
+                        disabledInactiveTrackColor = DividerDark.copy(alpha = 0.2f)
+                    ),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                
+                // Visual Anchor markers
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    listOf("1%", "25%", "50%", "75%", "100%").forEach { stepLabel ->
+                        val stepValue = when(stepLabel) {
+                            "1%" -> 1
+                            "25%" -> 25
+                            "50%" -> 50
+                            "75%" -> 75
+                            else -> 100
+                        }
+                        // Highlights current anchor if the quality is close/equal or if it's the current tier
+                        val isHighlighted = !isPng && (
+                            (stepValue == 1 && quality <= 15) ||
+                            (stepValue == 25 && quality in 16..37) ||
+                            (stepValue == 50 && quality in 38..62) ||
+                            (stepValue == 75 && quality in 63..87) ||
+                            (stepValue == 100 && quality >= 88)
+                        )
+                        Text(
+                            text = stepLabel,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Normal
+                            ),
+                            color = if (isHighlighted) CyanPrimary else TextSecondaryDark.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+                
+                Spacer(modifier = Modifier.height(8.dp))
+                
+                // Dynamic subtext/description
+                val dynamicDesc = when {
+                    isPng -> "Lossless archiving: Perfect visual quality. Best for editing and source backups, though file size will remain large."
+                    quality <= 30 -> "Aggressive compression: Reduces files to ultra-compact sizes. Ideal for limited storage, high-speed loading, or slow network emails."
+                    quality <= 70 -> "Standard compression: Offers an optimal balance of visual quality and storage savings. Perfect for general web publishing and standard usage."
+                    quality <= 90 -> "High compression: Exceptional clarity with solid file size reduction. Highly recommended for photo sharing and portfolios."
+                    else -> "Maximum visual fidelity: Retains pixel-perfect details. Suitable for high-definition displays and archiving with minor compression."
+                }
+                
+                Text(
+                    text = dynamicDesc,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextSecondaryDark,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
 
             // Keep original resolution option
